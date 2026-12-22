@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Семейный планировщик</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="advent.js"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
@@ -23,6 +24,14 @@
     <ol id="month" aria-labelledby="month-title"></ol>
     <p id="storage-error" role="alert" hidden></p>
   </main>
+  <dialog id="advent-dialog" aria-labelledby="advent-heading">
+    <h2 id="advent-heading"></h2>
+    <p id="advent-when"></p>
+    <p id="advent-note"></p>
+    <form method="dialog">
+      <button autofocus>Закрыть</button>
+    </form>
+  </dialog>
   <dialog id="event-dialog" aria-labelledby="event-heading">
     <form id="event-form">
       <h2 id="event-heading"></h2>

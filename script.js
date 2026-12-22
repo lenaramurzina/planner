@@ -4,6 +4,7 @@ const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'num
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'full' });
 const shortDateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' });
 const storageKey = 'family-planner.events';
+const adventDialog = document.querySelector('#advent-dialog');
 const eventDialog = document.querySelector('#event-dialog');
 const moveDialog = document.querySelector('#move-dialog');
 const deleteDialog = document.querySelector('#delete-dialog');
@@ -37,6 +38,10 @@ function dateKey(date) {
 
 const openedAt = new Date();
 let selectedMonth = firstOfMonth(openedAt);
+if (new URLSearchParams(location.search).has('advent')) {
+  const [year, monthNumber] = adventStart.split('-').map(Number);
+  selectedMonth = new Date(year, monthNumber - 1, 1, 12);
+}
 let events = [];
 let editingId;
 let editingDate;
@@ -76,6 +81,22 @@ function renderEvents(day, date, dateText) {
   addButton.setAttribute('aria-label', 'Добавить мероприятие · ' + dateText);
   addButton.addEventListener('click', () => openEvent(date, dateText));
   day.append(addButton);
+
+  for (const [adventDate, when, title, note] of adventSchedule) {
+    if (adventDate !== date) continue;
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'advent-card';
+    card.textContent = when ? when + ' · ' + title : title;
+    card.addEventListener('click', () => {
+      document.querySelector('#advent-heading').textContent = title;
+      document.querySelector('#advent-when').textContent = when ? dateText + ' · ' + when : dateText;
+      document.querySelector('#advent-note').textContent = note;
+      adventDialog.showModal();
+    });
+    day.append(card);
+  }
 
   const dayEvents = events.filter(event => event.date === date);
   dayEvents.sort((a, b) => (a.time || '24:00').localeCompare(b.time || '24:00') ||

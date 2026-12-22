@@ -46,6 +46,7 @@ try {
     Write-Output 'PASS: index.html opens directly in Chrome and marks the local date'
 
     Copy-Item -LiteralPath (Join-Path $project 'script.js'), (Join-Path $project 'style.css'),
+        (Join-Path $project 'advent.js'),
         (Join-Path $PSScriptRoot 'month.browser.js') -Destination $scratch
     $fixture = Join-Path $scratch 'month.html'
     $html = Get-Content -LiteralPath $page -Raw -Encoding UTF8

@@ -68,6 +68,21 @@ document.addEventListener('DOMContentLoaded', () => {
     click('today');
     assertMonth('2026-12', 31, '2026-11-30', '2027-01-03', '2026-12-21');
 
+    const sharedDays = [...document.querySelectorAll('#month li')]
+      .filter(day => day.querySelector('.advent-card'));
+    assert(sharedDays.length === 13, 'The full 13-day advent should be visible in December');
+    assert(sharedDays[0].querySelector('time').dateTime === '2026-12-22' &&
+      sharedDays.at(-1).querySelector('time').dateTime === '2027-01-03',
+    'The shared schedule should include the dates on both sides of New Year');
+    sharedDays[0].querySelector('.advent-card').click();
+    const sharedDetails = document.querySelector('#advent-dialog');
+    assert(sharedDetails.open && document.querySelector('#advent-note').textContent.trim(),
+      'A guest should be able to open the activity details');
+    assert(!document.querySelector('#event-dialog').open && !sharedDetails.querySelector('input, textarea'),
+      'The shared activity should open without editing controls');
+    sharedDetails.querySelector('button').click();
+    assert(!sharedDetails.open, 'A guest should be able to close the activity');
+
     document.documentElement.dataset.result = 'passed';
   } catch (error) {
     document.documentElement.dataset.result = 'failed';

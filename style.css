@@ -136,7 +136,8 @@ button:hover {
   background: #f5f8f3;
 }
 
-.event-card {
+.event-card,
+.advent-card {
   display: block;
   width: 100%;
   margin-top: 0.25rem;
@@ -146,6 +147,11 @@ button:hover {
   text-align: left;
   font-size: 0.875rem;
   overflow-wrap: anywhere;
+}
+
+.advent-card {
+  border-color: #9bab91;
+  background: #e7eedf;
 }
 
 dialog {
@@ -203,7 +209,8 @@ dialog textarea {
     border-radius: 0.5rem;
   }
 
-  .event-card {
+  .event-card,
+  .advent-card {
     padding-inline: 0.125rem;
     font-size: 0.6875rem;
   }
