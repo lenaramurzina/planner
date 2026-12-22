@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета о семейном планировщике</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f4f6f0; color: #23372f; font: 1rem/1.5 system-ui, sans-serif }
+  main { width: min(100% - 2rem, 44rem); margin: 3rem auto }
+  h1 { line-height: 1.15; letter-spacing: -.035em }
+  form { margin-top: 2rem }
+  .card { background: white; border: 1px solid #dce5dc; border-radius: 1rem; padding: 1.15rem; margin-bottom: 1rem }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0 }
+  legend { font-weight: 700; padding: 0; margin-bottom: .6rem }
+  .option { display: flex; align-items: baseline; gap: .55rem; padding: .3rem 0 }
+  input { accent-color: #35654f }
+  small { color: #315b43; background: #e7f2e7; border-radius: 1rem; padding: .15rem .5rem; white-space: nowrap }
+  .comment { display: block; margin-top: .8rem }
+  textarea { display: block; width: 100%; margin-top: .3rem; padding: .65rem; border: 1px solid #899e90; border-radius: .55rem; font: inherit; resize: vertical }
+  button { background: #305b46; color: white; border: 0; border-radius: .6rem; padding: .75rem 1rem; font: inherit; font-weight: 700; cursor: pointer }
+  :focus-visible { outline: 2px solid #386b54; outline-offset: 3px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Семейный планировщик</h1>
+  <p>Пять вопросов о том, как вам удобнее планировать время с детьми. Выберите по одному варианту и добавьте комментарий, если нужно.</p>
+  <p id="storage-status">Ответы сохраняются в этом браузере по мере заполнения.</p>
+  <form id="survey">
+    <div id="questions"></div>
+    <button type="submit">Я ответил на всё</button>
+    <p id="copy-status" role="status"></p>
+    <div id="manual-copy" hidden>
+      <label for="summary">Текст ответов для ручного копирования</label>
+      <textarea id="summary" rows="8" readonly></textarea>
+    </div>
+  </form>
+</main>
+<script>
+  const questions = [
+    {
+      title: 'Какую неделю показывать при открытии?',
+      options: ['Текущую неделю с переходом к прошлым и будущим', 'Последнюю открытую неделю', 'Всегда одну текущую неделю']
+    },
+    {
+      title: 'Что записывать в мероприятии?',
+      options: ['Название, необязательное время и заметку', 'Только название', 'Название, время начала и окончания, место и заметку']
+    },
+    {
+      title: 'Как переносить мероприятия между днями?',
+      options: ['Перетаскиванием и через кнопку «Перенести»', 'Только через кнопку «Перенести»', 'Через изменение даты в карточке']
+    },
+    {
+      title: 'Как показывать неделю на телефоне?',
+      options: ['Показать все семь дней короткими блоками сверху вниз', 'Показать столбцы с горизонтальной прокруткой', 'Показать один день и переключатель из семи дней']
+    },
+    {
+      title: 'Нужно ли отмечать, что мероприятие состоялось?',
+      options: ['Нет, достаточно видеть запланированное', 'Да, нужна отметка «Состоялось»']
+    }
+  ];
+
+  const storageKey = 'family-planner-survey-v1';
+  const form = document.querySelector('#survey');
+  const storageStatus = document.querySelector('#storage-status');
+  const copyStatus = document.querySelector('#copy-status');
+  const manualCopy = document.querySelector('#manual-copy');
+  const summary = document.querySelector('#summary');
+  let saved = {};
+
+  function showStorageError() {
+    storageStatus.textContent = 'Хранилище браузера недоступно. Скопируйте ответы перед закрытием страницы.';
+  }
+
+  try {
+    saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    showStorageError();
+  }
+
+  document.querySelector('#questions').innerHTML = questions.map((question, index) => `
+    <div class="card">
+      <fieldset>
+        <legend>${index + 1}. ${question.title}</legend>
+        ${question.options.map((option, choice) => `
+          <label class="option">
+            <input type="radio" name="answer-${index}" value="${choice}" required>
+            <span>${option} ${choice === 0 ? '<small>советую</small>' : ''}</span>
+          </label>
+        `).join('')}
+        <label class="comment" for="comment-${index}">Комментарий</label>
+        <textarea id="comment-${index}" name="comment-${index}" rows="2"></textarea>
+      </fieldset>
+    </div>
+  `).join('');
+
+  questions.forEach((question, index) => {
+    const answer = saved['answer-' + index];
+    if (question.options[answer] !== undefined) {
+      form.elements['answer-' + index].value = answer;
+    }
+    form.elements['comment-' + index].value = saved['comment-' + index] || '';
+  });
+
+  form.addEventListener('input', () => {
+    copyStatus.textContent = '';
+    manualCopy.hidden = true;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(new FormData(form))));
+    } catch {
+      showStorageError();
+    }
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    summary.value = ['Ответы на анкету о семейном планировщике', ...questions.map((question, index) => {
+      const answer = question.options[answers.get('answer-' + index)];
+      const comment = answers.get('comment-' + index).trim();
+      return `${index + 1}. ${question.title}\nОтвет: ${answer}${comment ? '\nКомментарий: ' + comment : ''}`;
+    })].join('\n\n');
+
+    try {
+      await navigator.clipboard.writeText(summary.value);
+      manualCopy.hidden = true;
+      copyStatus.textContent = 'Все ответы скопированы одним текстом.';
+    } catch {
+      manualCopy.hidden = false;
+      summary.focus();
+      summary.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        // The selected text is available for manual copying.
+      }
+      manualCopy.hidden = copied;
+      copyStatus.textContent = copied
+        ? 'Все ответы скопированы одним текстом.'
+        : 'Текст выделен. Нажмите Ctrl+C или выберите «Копировать».';
+    }
+  });
+</script>
+</body>
+</html>

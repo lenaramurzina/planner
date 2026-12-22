@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Семейный планировщик</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Семейный планировщик</h1>
+    <nav aria-label="Навигация по месяцам">
+      <button type="button" id="previous" aria-label="Предыдущий месяц">‹</button>
+      <h2 id="month-title" aria-live="polite"></h2>
+      <button type="button" id="next" aria-label="Следующий месяц">›</button>
+      <button type="button" id="today">Сегодня</button>
+    </nav>
+    <div class="weekdays" aria-hidden="true">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span>
+      <span>Пт</span><span>Сб</span><span>Вс</span>
+    </div>
+    <ol id="month" aria-labelledby="month-title"></ol>
+    <p id="storage-error" role="alert" hidden></p>
+  </main>
+  <dialog id="event-dialog" aria-labelledby="event-heading">
+    <form id="event-form">
+      <h2 id="event-heading"></h2>
+      <label>Название <input name="title" autofocus required></label>
+      <label>Время начала <input name="time" type="time"></label>
+      <label>Заметка <textarea name="note" rows="3"></textarea></label>
+      <p id="event-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit">Сохранить</button>
+        <button type="button" id="cancel-event">Отмена</button>
+        <button type="button" id="move-event" hidden>Перенести</button>
+        <button type="button" id="delete-event" hidden>Удалить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="move-dialog" aria-labelledby="move-heading">
+    <form id="move-form">
+      <h2 id="move-heading">Перенести мероприятие</h2>
+      <label>Новая дата <input name="destination" type="date" autofocus required></label>
+      <p id="move-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="submit">Перенести</button>
+        <button type="button" id="cancel-move">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-heading">
+    <h2 id="delete-heading">Удалить мероприятие?</h2>
+    <p id="delete-error" role="alert" hidden></p>
+    <div class="form-actions">
+      <button type="button" id="cancel-delete" autofocus>Отмена</button>
+      <button type="button" id="confirm-delete">Удалить</button>
+    </div>
+  </dialog>
+</body>
+</html>
