@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Семейные планы</title>
+  <style>
+    :root {
+      color: #23392d;
+      background: #f7f5eb;
+      font: 16px/1.55 system-ui, sans-serif;
+      --green: #2e5843;
+      --peach: #f3dbc9;
+      --line: #cbd6c9;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .wrap { width: min(1120px, calc(100% - 32px)); margin-inline: auto; }
+    header, footer { padding-block: 18px; border-block-end: 1px solid var(--line); }
+    footer { border-block: 1px solid var(--line) 0; }
+    header .wrap, nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    header .wrap { justify-content: space-between; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+    .brand { font-weight: 750; text-decoration: none; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.8rem, 8vw, 6rem); line-height: .98; letter-spacing: -.06em; }
+    h2 { font-size: clamp(1.55rem, 4vw, 2.4rem); line-height: 1.15; }
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: center; gap: clamp(18px, 4vw, 48px); padding-block: clamp(30px, 6vw, 70px);
+    }
+    .intro p { max-width: 32ch; margin-block: 16px 22px; }
+    .hero img, .companion { display: block; width: 100%; height: auto; border-radius: 15px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; padding: 9px 16px; border: 1px solid var(--green);
+      border-radius: 10px; background: var(--green); color: white;
+      font: inherit; font-weight: 650; text-decoration: none; cursor: pointer;
+    }
+    .secondary { background: transparent; color: var(--green); }
+    .button:hover { filter: brightness(.9); }
+    .upcoming, .ideas { border-radius: 15px; padding: clamp(14px, 3vw, 28px); }
+    .upcoming { background: #fffaf0; border: 1px solid #e6d9c8; }
+    iframe { display: block; width: 100%; height: 230px; margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .illustrated-row {
+      display: grid; align-items: center; gap: clamp(12px, 2.4vw, 28px);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 1fr);
+      margin-bottom: 36px;
+    }
+    .illustrated-row > section { grid-area: 1 / 2; min-width: 0; }
+    .companion { width: min(100%, 220px); justify-self: center; }
+    .companion-first { grid-area: 1 / 1; }
+    .companion-second { grid-area: 1 / 3; }
+    .ideas { background: var(--peach); }
+    .ideas p { margin-top: 12px; }
+    form, label { display: grid; gap: 8px; }
+    form { margin-top: 16px; gap: 14px; }
+    select, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 9px; border: 1px solid #988c7e;
+      background: #fffdf7; color: inherit; font: inherit;
+    }
+    textarea { resize: vertical; }
+    #idea-status:empty { margin: 0; }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100% - 24px); }
+      .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-block: 24px; }
+      h1 { font-size: clamp(1.6rem, 7.6vw, 2.8rem); line-height: 1.04; }
+      h2 { font-size: clamp(1.2rem, 4vw, 1.55rem); }
+      .intro p { margin-block: 12px; }
+      .illustrated-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr) minmax(0, 1fr);
+        gap: clamp(5px, 1.5vw, 10px);
+        margin-bottom: 24px;
+      }
+      .upcoming, .ideas { padding: clamp(8px, 2.5vw, 16px); }
+      .hero img, .companion { border-radius: 9px; }
+      main .actions { gap: 8px; }
+      main .button { max-width: 100%; padding-inline: 8px; text-align: center; }
+      select, textarea { min-width: 0; padding-inline: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="landing.html">Семейные планы</a>
+      <nav aria-label="Семейное меню">
+        <a href="index.html">Календарь</a>
+        <a href="#ideas">Идеи</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="heading">
+      <div class="intro">
+        <h1 id="heading">Семейные планы</h1>
+        <p>Посмотри, что у нас в планах, или предложи, чем займёмся всей семьёй в следующем месяце.</p>
+        <div class="actions">
+          <a class="button" href="index.html">Открыть календарь</a>
+          <a class="button secondary" href="#ideas">Предложить идею</a>
+        </div>
+      </div>
+      <img src="family-photos/together-illustration.png" width="1536" height="1024" alt="Семейный портрет на диване в стиле книжной иллюстрации">
+    </section>
+    <div class="illustrated-row schedule-row">
+      <section class="upcoming" aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">Сегодня и завтра</h2>
+        <iframe src="index.html?upcoming" title="Ближайшие события семейного календаря"></iframe>
+      </section>
+      <img class="companion companion-first" src="family-photos/smiles-illustration.png" alt="Дурачимся на диване" width="1024" height="1536">
+      <img class="companion companion-second" src="family-photos/hug-illustration.png" alt="Объятие на семейной фотосессии" width="1024" height="1536">
+    </div>
+    <div class="illustrated-row">
+      <section class="ideas" id="ideas" aria-labelledby="idea-heading">
+        <h2 id="idea-heading">Идея на следующий месяц</h2>
+        <form id="idea-form" data-recipient="lenaramurzina.cfo@gmail.com">
+          <label>Кто предлагает?
+            <select name="author" required>
+              <option value="">Выбери своё имя</option>
+              <option>Миана</option>
+              <option>Павел</option>
+            </select>
+          </label>
+          <label>Что хочется сделать?
+            <textarea name="idea" rows="4" maxlength="400" required></textarea>
+          </label>
+          <div class="actions">
+            <button type="button" id="dictate" class="button secondary">Надиктовать</button>
+            <button class="button" type="submit" disabled>Открыть письмо</button>
+          </div>
+          <p id="idea-status" role="status"></p>
+        </form>
+      </section>
+      <img class="companion companion-first" src="family-photos/dance-one-illustration.png" alt="Танцуем всей семьёй" width="1024" height="1536">
+      <img class="companion companion-second" src="family-photos/dance-two-illustration.png" alt="Кружимся в танце" width="1024" height="1536">
+    </div>
+  </main>
+  <footer><div class="wrap">Семейные планы</div></footer>
+  <script>
+    const form = document.querySelector('#idea-form');
+    const idea = form.elements.namedItem('idea');
+    const status = document.querySelector('#idea-status');
+    const dictate = document.querySelector('#dictate');
+    const recipient = form.dataset.recipient;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const preview = document.querySelector('iframe');
+    window.addEventListener('message', event => {
+      if (event.source !== preview.contentWindow || event.data?.type !== 'upcoming-height') return;
+      if (Number.isFinite(event.data.height) && event.data.height > 0) {
+        preview.style.height = Math.min(1200, Math.ceil(event.data.height) + 2) + 'px';
+      }
+    });
+
+    // При возврате обновляем расписание, если браузер восстановил страницу из кеша истории.
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        preview.src = preview.src;
+      }
+    });
+
+    form.addEventListener('input', () => idea.setCustomValidity(''));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = idea.value.trim();
+      if (!text) {
+        idea.setCustomValidity('Напиши или надиктуй идею.');
+        idea.reportValidity();
+        return;
+      }
+      const author = form.elements.namedItem('author').value;
+      const nextMonth = new Date();
+      nextMonth.setDate(1);
+      nextMonth.setMonth(nextMonth.getMonth() + 1);
+      const month = new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric' }).format(nextMonth);
+      const subject = encodeURIComponent('Семейная идея · ' + month);
+      const body = encodeURIComponent(author + ': ' + text);
+      status.textContent = recipient
+        ? 'Проверь письмо и нажми «Отправить» в почтовом приложении.'
+        : 'В почтовом приложении укажи, кому отправить идею.';
+      location.href = 'mailto:' + recipient + '?subject=' + subject + '&body=' + body;
+    });
+
+    // Диктовка добавляет текст в поле, где его можно проверить и исправить.
+    dictate.addEventListener('click', () => {
+      if (!Recognition) {
+        idea.focus();
+        status.textContent = 'Можно напечатать идею или нажать микрофон на клавиатуре телефона.';
+        return;
+      }
+      const recognition = new Recognition();
+      recognition.lang = 'ru-RU';
+      recognition.onstart = () => { status.textContent = 'Говори, я слушаю…'; };
+      recognition.onresult = event => {
+        const spoken = event.results[0][0].transcript.trim();
+        idea.value = [idea.value.trim(), spoken].filter(Boolean).join(' ').slice(0, idea.maxLength);
+        idea.setCustomValidity('');
+        status.textContent = 'Проверь текст перед отправкой.';
+      };
+      recognition.onerror = () => {
+        status.textContent = 'Диктовка недоступна. Попробуй микрофон на клавиатуре или напиши идею.';
+      };
+      recognition.onend = () => { dictate.disabled = false; };
+      try {
+        recognition.start();
+        dictate.disabled = true;
+      } catch {
+        recognition.onerror();
+      }
+    });
+    form.querySelector('[type="submit"]').disabled = false;
+  </script>
+</body>
+</html>

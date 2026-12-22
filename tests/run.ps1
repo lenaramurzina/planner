@@ -12,7 +12,7 @@ function Read-ChromeDom([string]$Page) {
     $errors = Join-Path $scratch 'chrome.log'
     $profile = Join-Path $scratch 'profile'
     $chromeProcess = Start-Process -FilePath $Chrome -ArgumentList @(
-        '--headless', '--disable-background-networking', '--dump-dom',
+        '--headless', '--disable-background-networking', '--dump-dom', '--window-size=1280,900',
         ('--user-data-dir="{0}"' -f $profile), $url
     ) -RedirectStandardOutput $output -RedirectStandardError $errors -WindowStyle Hidden -PassThru
 
@@ -86,6 +86,18 @@ try {
 
     node (Join-Path $PSScriptRoot 'acceptance.mjs') $Chrome $page
     if ($LASTEXITCODE -ne 0) { throw 'Offline and keyboard acceptance test failed.' }
+
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'landing.browser.js') -Destination $scratch
+    $landing = Get-Content -LiteralPath (Join-Path $project 'landing.html') -Raw -Encoding UTF8
+    $fixture = Join-Path $scratch 'landing.html'
+    $landing.Replace('</head>', '<script src="landing.browser.js"></script></head>') |
+        Set-Content -LiteralPath $fixture -Encoding UTF8
+    $dom = Read-ChromeDom $fixture
+    if ($dom -notmatch 'data-result="passed"') {
+        throw "Landing test failed. $([regex]::Match($dom, '<pre>(.*?)</pre>').Groups[1].Value)"
+    }
+    Write-Output 'PASS: family member selection, idea validation, and dictation result'
+
 } finally {
     $scratchFiles = [System.IO.DirectoryInfo]::new($scratch)
     if ($scratchFiles.FullName -eq $scratch -and $scratchFiles.Name.StartsWith('planner-tests-') -and
